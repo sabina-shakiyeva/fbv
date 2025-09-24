@@ -1,20 +1,29 @@
 from rest_framework import serializers
-from .models import Student
+from .models import Student, Course
+
+
+class CourseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields=['id','name','content','created_at']
+        read_only_fields=['created_at']
+
 
 class StudentSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField(read_only=True)
-
+    course=serializers.PrimaryKeyRelatedField(queryset=Course.objects.all())
+    course_name=serializers.CharField(source='course.name', read_only=True)
     class Meta:
         model = Student
         fields=[
             'id','first_name','last_name','email','age',
-            'is_active','created_at','updated_at','full_name',
+            'is_active','course','course_name','created_at','updated_at','full_name',
         ]
 
-        read_only_fields=['created_at','updated_at']
+        read_only_fields=['created_at','updated_at','full_name','course_name']
 
     def get_full_name(self,obj):
-        return obj.first_name+" "+obj.last_name
+        return  f"{obj.first_name} {obj.last_name}"
 
     def validate_age(self,value):
         if value < 5:
